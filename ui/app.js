@@ -18,6 +18,7 @@
     playing = false;
   const gold = "#ffbd70";
   const views = {
+    ...(typeof scienceViews === "function" ? scienceViews(format) : {}),
     "orbit-transfer": {
       accent: "#66e5dc",
       plot: "Transfer trajectory",
@@ -238,8 +239,56 @@
     }
     clock = requestAnimationFrame(tick);
   }
+  // Keep one comparison per project. It survives tab switches within this session.
+  const baselines = new Map();
+  function compare() {
+    const ref = baselines.get(model.id);
+    el("comparison").hidden = el("clear").hidden = !ref;
+    el("pin").textContent = ref ? "Replace baseline" : "Compare with this case";
+    if (!ref) return;
+    const title = item("h2", "Baseline · " + ref.title);
+    const lines = item("div", "");
+    lines.className = "reference";
+    const current = view.metrics(data.metrics);
+    ref.metrics.forEach(([key, value, unit], i) => {
+      const line = item("div", "");
+      line.append(
+        item("span", key),
+        item("strong", value + " " + unit),
+        item("span", "Now " + current[i][1] + " " + unit),
+      );
+      lines.append(line);
+    });
+    const diff = model.fields
+      .filter((f) => values[f.key] !== ref.inputs[f.key])
+      .map((f) => {
+        const val = (x) => (f.options ? f.options[x] : x + " " + f.unit);
+        return f.label + " " + val(ref.inputs[f.key]) + " → " + val(values[f.key]);
+      });
+    el("comparison").replaceChildren(
+      title,
+      lines,
+      item("p", diff.join(" · ") || "Choose another scenario or edit an input to compare the two cases."),
+    );
+  }
+  if (el("pin")) {
+    el("pin").onclick = () => {
+      if (!data) return;
+      baselines.set(model.id, {
+        inputs: { ...values },
+        title: el("preset").value || "Custom case",
+        metrics: view.metrics(data.metrics),
+      });
+      compare();
+    };
+    el("clear").onclick = () => {
+      baselines.delete(model.id);
+      if (data) compare();
+    };
+  }
   function update() {
     stop();
+    if (el("pin")) el("pin").disabled = true;
     el("message").hidden = true;
     const input = {};
     for (const f of model.fields) {
@@ -261,6 +310,10 @@
     state[model.id].input = input;
     el("output").hidden = el("detail").parentNode.hidden = el("save").disabled = false;
     el("error").hidden = true;
+    if (el("pin")) {
+      el("pin").disabled = false;
+      compare();
+    }
     const m = data.metrics;
     el("metrics").replaceChildren(
       ...view.metrics(m).map(([name, value, unit]) => {
@@ -284,7 +337,8 @@
     el("status").classList.toggle("warn", warn);
     el("csv").disabled = !data.rows.length;
     el("sample").max = Math.max(0, data.rows.length - 1);
-    el("sample").value = Math.round((data.rows.length - 1) * (model.id === "pass-link" ? 0.5 : 0.36));
+    el("sample").value =
+      data.initial ?? Math.round((data.rows.length - 1) * (model.id === "pass-link" ? 0.5 : 0.36));
     el("sample").disabled = el("play").disabled = data.rows.length < 2;
     el("sample").closest(".scrub").hidden = !data.rows.length;
     inspect();
@@ -306,7 +360,9 @@
       else link.removeAttribute("aria-current");
     }
     el("stage").classList.toggle("map", id === "rover-route");
-    el("plot").style.cursor = id === "orbit-transfer" ? "default" : "crosshair";
+    el("plot").style.cursor = ["orbit-transfer", "formation-flight", "lagrange-map"].includes(id)
+      ? "default"
+      : "crosshair";
     el("plotname").textContent = view.plot;
     el("plot").setAttribute(
       "aria-label",
@@ -449,7 +505,31 @@
         data.grid.height - 1,
       );
       custom();
-    } else if (model.id !== "orbit-transfer") {
+    } else if (
+      ["transit-photometry", "telescope-optics", "thermal-orbit", "wheel-slew"].includes(model.id)
+    ) {
+      stop();
+      const start = {
+        "transit-photometry": 67,
+        "telescope-optics": 55,
+        "thermal-orbit": 62,
+        "wheel-slew": w > 550 ? w * 0.44 : 53,
+      }[model.id];
+      const f = Lab.clamp((e.offsetX - start) / (w - start - 18), 0, 1);
+      const key = {
+        "transit-photometry": "time_h",
+        "telescope-optics": "angle_mas",
+        "thermal-orbit": "time_min",
+        "wheel-slew": "time_s",
+      }[model.id];
+      const arr = data.rows,
+        target = arr[0][key] * (1 - f) + arr.at(-1)[key] * f;
+      el("sample").value = arr.reduce(
+        (best, row, j) => (Math.abs(row[key] - target) < Math.abs(arr[best][key] - target) ? j : best),
+        0,
+      );
+      inspect();
+    } else if (model.id === "cubesat-power" || model.id === "pass-link") {
       stop();
       const f = Lab.clamp((e.offsetX - 50) / (w - 72), 0, 1);
       const last = data.rows.at(-1);

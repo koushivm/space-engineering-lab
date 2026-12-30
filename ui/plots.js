@@ -351,6 +351,9 @@ const Plots = (() => {
     c.scale(dpr, dpr);
     c.lineCap = "round";
     c.lineJoin = "round";
+    if (!["orbit-transfer", "cubesat-power", "pass-link", "rover-route"].includes(id)) {
+      return Instruments.paint(c, w, h, data, p, i, accent, id, { line, circle, marker, label });
+    }
     const plot = id === "orbit-transfer" ? orbit : id === "rover-route" ? rover : chart;
     plot(c, w, h, data, p, i, accent);
   }
