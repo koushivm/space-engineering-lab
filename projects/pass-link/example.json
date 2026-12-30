@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "project": "pass-link",
+  "inputs": {
+    "altitude": 550,
+    "peak": 65,
+    "mask": 10,
+    "frequency": 2250,
+    "eirp": 2,
+    "gt": 3,
+    "losses": 3,
+    "rate": 2000,
+    "required": 6,
+    "overhead": 15
+  }
+}
