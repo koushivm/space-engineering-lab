@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "project": "cubesat-power",
+  "inputs": {
+    "altitude": 500,
+    "beta": 15,
+    "array": 18,
+    "sunLoad": 10,
+    "darkLoad": 8,
+    "capacity": 24,
+    "initial": 70,
+    "reserve": 25,
+    "efficiency": 93,
+    "orbits": 5
+  }
+}
