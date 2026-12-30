@@ -7,7 +7,8 @@ import tempfile
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
-IDS = ["orbit-transfer", "cubesat-power", "pass-link", "rover-route"]
+IDS = ["orbit-transfer", "cubesat-power", "pass-link", "rover-route",
+       "formation-flight", "wheel-slew", "thermal-orbit", "lagrange-map", "transit-photometry", "telescope-optics"]
 
 
 def check_ui(page, tmp):
@@ -26,6 +27,17 @@ def check_ui(page, tmp):
                 page.locator("#preset").select_option(index=preset)
                 expect(page.locator("#error")).to_be_hidden()
                 expect(page.locator("#plot")).to_be_visible()
+            page.locator("#pin").click()
+            page.locator("#preset").select_option(index=1)
+            expect(page.locator("#comparison")).to_be_visible()
+            expect(page.locator("#comparison p")).to_contain_text("→")
+            page.locator("#clear").click()
+            page.locator("#reset").click()
+            expect(page.locator("#comparison")).to_be_hidden()
+            assert page.locator("#plot").evaluate("""c => {
+                const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+                return pixels.some((x,i)=>i%4===3 && x>0)
+            }""")
             page.locator("#method").click()
             expect(page.locator("#notes")).to_be_visible()
             page.locator("#close").click()
@@ -46,6 +58,7 @@ def check_ui(page, tmp):
                 assert case["project"] == slug
             print(width, slug, "passed")
 
+    page.locator('nav a[href="#rover-route"]').click()
     page.locator("#field-gx").fill("36")
     page.locator("#field-gy").fill("23")
     expect(page.locator("#status")).to_contain_text("keep-out")
@@ -66,9 +79,9 @@ def check_ui(page, tmp):
     for name in IDS + ["Space-Engineering-Lab"]:
         page.goto((ROOT / "dist" / (name + ".html")).as_uri())
         expect(page.locator(".metric")).to_have_count(4)
-        expect(page.locator("nav a")).to_have_count(1 if name in IDS else 4)
+        expect(page.locator("nav a")).to_have_count(1 if name in IDS else len(IDS))
     assert not errors, errors
-    print("Case import, exports, controls and five offline packages passed.")
+    print("Case import, exports, controls and eleven offline packages passed.")
 
 
 if __name__ == "__main__":
