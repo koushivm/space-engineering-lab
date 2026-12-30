@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "project": "orbit-transfer",
+  "inputs": {
+    "body": "Earth",
+    "start": 400,
+    "end": 35793,
+    "mass": 1200,
+    "isp": 325
+  }
+}
