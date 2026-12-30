@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "project": "lagrange-map",
+  "inputs": {
+    "mu": 0.0121505856,
+    "distance": 384400,
+    "center": 3.181,
+    "span": 0.25
+  }
+}
