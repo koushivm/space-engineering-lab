@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "project": "formation-flight",
+  "inputs": {
+    "altitude": 510,
+    "radial": 38,
+    "along": 30,
+    "rate": 10,
+    "drift": 12,
+    "orbits": 3,
+    "zone": 15
+  }
+}
