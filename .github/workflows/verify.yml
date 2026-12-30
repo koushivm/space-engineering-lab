@@ -9,11 +9,24 @@ jobs:
       matrix:
         node: [22, 24]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - run: node --test
       - run: node tools/build.js
+      - name: Record the source tree and reproducible offline builds
+        run: |
+          {
+            echo "### Verified files"
+            echo
+            echo "Git source tree — $(git rev-parse 'HEAD^{tree}')"
+            echo
+            echo "SHA-256 of each standalone page"
+            echo
+            echo '~~~text'
+            sha256sum dist/*.html
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
