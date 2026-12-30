@@ -1,6 +1,6 @@
 # Space Engineering Lab
 
-Four interactive engineering studies you can run offline. Estimate the propellant for an orbit change, size a CubeSat battery, trade data rate against contact time, and navigate a synthetic Martian landscape.
+Ten interactive spacecraft engineering and astronomy projects. Explore 30 example cases, change inputs and compare results. Every project runs offline in a browser and exposes the same solver to Node.js.
 
 **Start here.** Download and extract the source, then open [index.html](index.html) in a modern browser. Select a project, choose one of its three scenarios, and edit any input. Drag the plot slider to inspect individual samples. No login, server, network access or package installation is required.
 
@@ -10,12 +10,28 @@ Four interactive engineering studies you can run offline. Estimate the propellan
 | [CubeSat power](projects/cubesat-power/) | Can the battery recharge between eclipses? | 15.51 W required from the array in sunlight |
 | [Downlink pass](projects/pass-link/) | How much usable data fits into one pass? | 65.59 MB in 308.7 seconds |
 | [Rover traverse](projects/rover-route/) | How much farther must a rover drive to avoid a crater? | 316.1 m of travel over a 288.4 m straight-line separation |
+| [Formation flight](projects/formation-flight/) | How does a small change in initial velocity affect the distance between two CubeSats? | 32.76 m closest approach over three orbits |
+| [Reaction wheels](projects/wheel-slew/) | Can a spacecraft turn, stop and settle before its imaging window expires? | 18.05 s until imaging with a 1.95 s margin |
+| [Thermal cycles](projects/thermal-orbit/) | How do surface finish and heat capacity change a spacecraft panel’s temperature across sunlight and eclipse? | 15.14 K temperature swing across four orbits |
+| [Lagrange map](projects/lagrange-map/) | At which energy levels can a path pass through the narrow regions around the collinear Lagrange points? | Earth–Moon L1 lies about 58,019 km from the Moon |
+| [Exoplanet transit](projects/transit-photometry/) | How accurately can a transit recover the light blocked by a planet when the measurements contain noise? | 6,400 ppm true depth and a fitted depth of 6,405 ppm |
+| [Telescope optics](projects/telescope-optics/) | Can an ideal telescope separate two stars at the selected wavelength and aperture? | 57.65 milliarcsecond Rayleigh angle for a 2.4 m aperture |
 
 | Orbit transfer | CubeSat power |
 | --- | --- |
 | [![Orbit transfer simulation](docs/orbit-transfer.png)](projects/orbit-transfer/) | [![Battery simulation](docs/cubesat-power.png)](projects/cubesat-power/) |
 | **Downlink pass** | **Rover traverse** |
 | [![Pass link budget](docs/pass-link.png)](projects/pass-link/) | [![Rover route](docs/rover-route.png)](projects/rover-route/) |
+| **Formation flight** | **Reaction wheels** |
+| [![Deputy path around the reference satellite over three orbits](docs/formation-flight.png)](projects/formation-flight/) | [![Moving spacecraft boresight and angular velocity profile](docs/wheel-slew.png)](projects/wheel-slew/) |
+| **Thermal cycles** | **Lagrange map** |
+| [![Temperature history with shaded eclipses](docs/thermal-orbit.png)](projects/thermal-orbit/) | [![Five equilibrium points and the zero-velocity contours of the Earth–Moon system](docs/lagrange-map.png)](projects/lagrange-map/) |
+| **Exoplanet transit** | **Telescope optics** |
+| [![Planet silhouette synchronized to a noisy light curve](docs/transit-photometry.png)](projects/transit-photometry/) | [![Two diffraction patterns and a linear cut across their peaks](docs/telescope-optics.png)](projects/telescope-optics/) |
+
+## Compare two scenarios
+
+Open **Telescope optics** and select **Compare with this case**. Change the wavelength from 550 nm to 1,500 nm. The comparison panel preserves the first result while you inspect how the binary star image changes. Each project remembers one baseline in the current page session. Use **Save case** to keep the current inputs after closing the page.
 
 ## A two-minute experiment
 
@@ -56,7 +72,7 @@ node --test
 node tools/build.js
 ~~~
 
-The build writes five self-contained pages into `dist/`, one per project and a combined `Space-Engineering-Lab.html`. They work from disk. The GitHub Actions workflow runs the core tests and build on Node 22 and 24. The private flag in `package.json` prevents accidental npm publication.
+The build writes eleven self-contained pages into `dist/`, one per project and a combined `Space-Engineering-Lab.html`. They work from disk. The GitHub Actions workflow runs the core tests and build on Node 22 and 24. The private flag in `package.json` prevents accidental npm publication.
 
 Optional browser checks use Python 3 and Playwright. After building, run the following in a virtual environment.
 

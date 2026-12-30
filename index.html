@@ -56,9 +56,14 @@
           <label class="sr" for="preset">Example case</label>
           <select id="preset"></select>
           <form id="inputs" novalidate></form>
+          <div id="baselineControls">
+            <button id="pin">Compare with this case</button>
+            <button id="clear" class="plain" hidden>Clear</button>
+          </div>
           <div id="error" role="alert" hidden></div>
         </div>
         <div class="output" id="output">
+          <div id="comparison" class="panel" hidden></div>
           <div id="metrics" class="panel" aria-live="polite"></div>
           <div class="panel figure">
             <div class="figtitle row">
@@ -100,6 +105,14 @@
     <script src="projects/cubesat-power/model.js"></script>
     <script src="projects/pass-link/model.js"></script>
     <script src="projects/rover-route/model.js"></script>
+    <script src="projects/formation-flight/model.js"></script>
+    <script src="projects/wheel-slew/model.js"></script>
+    <script src="projects/thermal-orbit/model.js"></script>
+    <script src="projects/lagrange-map/model.js"></script>
+    <script src="projects/transit-photometry/model.js"></script>
+    <script src="projects/telescope-optics/model.js"></script>
+    <script src="ui/science.js"></script>
+    <script src="ui/instruments.js"></script>
     <script src="ui/plots.js"></script>
     <script src="ui/app.js"></script>
   </body>

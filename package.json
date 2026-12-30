@@ -1,7 +1,7 @@
 {
   "name": "space-engineering-lab",
-  "version": "1.0.0",
-  "description": "Four interactive engineering studies in orbital mechanics, spacecraft power, RF communications and rover navigation.",
+  "version": "2.0.0",
+  "description": "Ten interactive space engineering and astronomy simulators for browsers and Node.js.",
   "private": true,
   "license": "MIT",
   "engines": {
