@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "project": "wheel-slew",
+  "inputs": {
+    "angle": 70,
+    "inertia": 0.094,
+    "torque": 4,
+    "storage": 14,
+    "rate": 5,
+    "settle": 2,
+    "window": 20
+  }
+}
