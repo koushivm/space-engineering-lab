@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Space Engineering Lab</title>
+    <link rel="stylesheet" href="ui/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg
+            viewBox="0 0 40 40"
+            width="38"
+            height="38"
+            fill="none"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <circle cx="20" cy="20" r="11.8" stroke-width="2.1" />
+            <ellipse cx="20" cy="20" rx="21" ry="6" transform="rotate(-38 20 20)" stroke-width="1.8" />
+            <circle cx="31" cy="7" r="3.2" fill="currentColor" />
+          </svg>
+          Space Engineering Lab
+        </div>
+        <div class="actions">
+          <button id="load">Open case</button>
+          <input id="upload" type="file" accept=".json,application/json" hidden />
+          <button id="save">Save case</button>
+          <button id="csv" class="primary">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" /></svg
+            >Export CSV
+          </button>
+        </div>
+      </div>
+      <nav class="wrap" id="tabs" aria-label="Engineering projects"></nav>
+    </header>
+    <main class="wrap">
+      <div id="message" role="alert" hidden></div>
+      <div class="intro">
+        <div>
+          <h1 id="title"></h1>
+          <p id="intro"></p>
+        </div>
+        <button id="method">Model notes <span aria-hidden="true">↗︎</span></button>
+      </div>
+      <section class="layout">
+        <div class="panel settings">
+          <div class="row">
+            <h2>Scenario</h2>
+            <button id="reset" class="plain">Reset</button>
+          </div>
+          <label class="sr" for="preset">Example case</label>
+          <select id="preset"></select>
+          <form id="inputs" novalidate></form>
+          <div id="error" role="alert" hidden></div>
+        </div>
+        <div class="output" id="output">
+          <div id="metrics" class="panel" aria-live="polite"></div>
+          <div class="panel figure">
+            <div class="figtitle row">
+              <h2 id="plotname"></h2>
+              <div id="legend"></div>
+            </div>
+            <div id="stage"><canvas id="plot" role="img" aria-label="Simulation plot"></canvas></div>
+            <div class="scrub">
+              <div class="row controls">
+                <button id="play" aria-label="Play simulation">▶︎</button>
+                <input type="range" id="sample" aria-label="Inspect a sample" min="0" value="0" max="1" />
+                <output id="counter" for="sample"></output>
+              </div>
+              <div id="readout"></div>
+            </div>
+          </div>
+          <div id="status" role="status"></div>
+        </div>
+      </section>
+      <details class="panel breakdown" open>
+        <summary>Calculation details</summary>
+        <dl id="detail"></dl>
+      </details>
+      <footer>
+        <span>Space Engineering Lab &nbsp; / &nbsp; MIT</span
+        ><span>Educational models · All calculations run locally</span>
+      </footer>
+    </main>
+    <dialog id="notes">
+      <div class="row">
+        <h2 id="subject"></h2>
+        <button id="close" aria-label="Close notes">Close</button>
+      </div>
+      <div id="explanation"></div>
+    </dialog>
+    <noscript>Enable JavaScript to run these simulations.</noscript>
+    <script src="core.js"></script>
+    <script src="projects/orbit-transfer/model.js"></script>
+    <script src="projects/cubesat-power/model.js"></script>
+    <script src="projects/pass-link/model.js"></script>
+    <script src="projects/rover-route/model.js"></script>
+    <script src="ui/plots.js"></script>
+    <script src="ui/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "space-engineering-lab",
+  "version": "1.0.0",
+  "description": "Four interactive engineering studies in orbital mechanics, spacecraft power, RF communications and rover navigation.",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node tools/build.js",
+    "simulate": "node tools/run.js"
+  }
+}
