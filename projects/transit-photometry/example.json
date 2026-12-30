@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "project": "transit-photometry",
+  "inputs": {
+    "ratio": 8,
+    "impact": 0.42,
+    "scaled": 10,
+    "period": 3.5,
+    "noise": 420,
+    "seed": 28
+  }
+}
