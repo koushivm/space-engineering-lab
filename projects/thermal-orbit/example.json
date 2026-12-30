@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "project": "thermal-orbit",
+  "inputs": {
+    "period": 95,
+    "dark": 36,
+    "orbits": 4,
+    "capacity": 4200,
+    "area": 0.09,
+    "projected": 0.055,
+    "emissivity": 0.79,
+    "absorptivity": 0.48,
+    "internal": 9,
+    "initial": 15
+  }
+}
