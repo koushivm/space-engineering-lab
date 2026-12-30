@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "project": "rover-route",
+  "inputs": {
+    "sector": "basin",
+    "sx": 6,
+    "sy": 36,
+    "gx": 74,
+    "gy": 12,
+    "grade": 14,
+    "penalty": 5
+  }
+}
