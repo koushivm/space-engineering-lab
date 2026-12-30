@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "project": "telescope-optics",
+  "inputs": {
+    "diameter": 2.4,
+    "wavelength": 550,
+    "separation": 65,
+    "brightness": 88,
+    "distance": 22
+  }
+}
