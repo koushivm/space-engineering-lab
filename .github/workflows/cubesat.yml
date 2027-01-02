@@ -1,6 +1,11 @@
 name: Check CubeSat power in MATLAB, Python and JavaScript
 on:
   push:
+    branches: [main]
+    paths:
+      - 'projects/cubesat-power/**'
+      - '.github/workflows/cubesat.yml'
+  pull_request:
     paths:
       - 'projects/cubesat-power/**'
       - '.github/workflows/cubesat.yml'
