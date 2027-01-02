@@ -1,12 +1,12 @@
 # Space Engineering Lab
 
-Ten interactive spacecraft engineering and astronomy projects. Explore 30 example cases, change inputs and compare results. Every project runs offline in a browser and exposes the same solver to Node.js.
+Ten interactive spacecraft engineering and astronomy projects. Explore 34 example cases, change inputs and compare results. Every project runs offline in a browser and exposes the same solver to Node.js.
 
-**Start here.** Download and extract the source, then open [index.html](index.html) in a modern browser. Select a project, choose one of its three scenarios, and edit any input. Drag the plot slider to inspect individual samples. No login, server, network access or package installation is required.
+**Start here.** Download and extract the source, then open [index.html](index.html) in a modern browser. Select a project, choose a scenario, and edit any input. Drag the plot slider to inspect individual samples. No login, server, network access or package installation is required.
 
 | Project | Question to explore | Default case |
 | --- | --- | --- |
-| [Orbit transfer](projects/orbit-transfer/) | What does a two-burn maneuver cost? | 3,856.7 m/s for a 400 km to GEO-altitude transfer |
+| [Orbit transfer](projects/orbit-transfer/) | How do plane changes and a third burn affect time and fuel? | 3,856.7 m/s for a 400 km to GEO-altitude transfer |
 | [CubeSat power](projects/cubesat-power/) | Can the battery recharge between eclipses? | 15.51 W required from the array in sunlight |
 | [Downlink pass](projects/pass-link/) | How much usable data fits into one pass? | 65.59 MB in 308.7 seconds |
 | [Rover traverse](projects/rover-route/) | How much farther must a rover drive to avoid a crater? | 316.1 m of travel over a 288.4 m straight-line separation |
@@ -28,6 +28,12 @@ Ten interactive spacecraft engineering and astronomy projects. Explore 30 exampl
 | [![Temperature history with shaded eclipses](docs/thermal-orbit.png)](projects/thermal-orbit/) | [![Five equilibrium points and the zero-velocity contours of the Earth–Moon system](docs/lagrange-map.png)](projects/lagrange-map/) |
 | **Exoplanet transit** | **Telescope optics** |
 | [![Planet silhouette synchronized to a noisy light curve](docs/transit-photometry.png)](projects/transit-photometry/) | [![Two diffraction patterns and a linear cut across their peaks](docs/telescope-optics.png)](projects/telescope-optics/) |
+
+## Orbit transfer and parameter studies
+
+Open **Orbit transfer** and choose **Inclined parking orbit**. Compare a direct transfer with a bi-elliptic transfer, select a burn and inspect its position. Change the structural properties or tube dimensions to see how the design margins change. The [Orbit transfer guide](projects/orbit-transfer/README.md) explains the physics, the velocity profile and how to run the Python and C++ verification.
+
+In any project, expand **Parameter sweep** below the plot. Pick an input and output, set a range and choose **Run sweep**. Select a row to apply its input, or download the results as CSV. For repeatable batch studies with sampled input uncertainty, see [the Python study tool](study.py).
 
 ## Compare two scenarios
 
@@ -83,6 +89,23 @@ python tests/browser_smoke.py
 ~~~
 
 Set `CHROMIUM_PATH` if using a local Chromium executable. These checks exercise all presets, four viewport widths, file exports, case restoration, invalid inputs, blocked routes and standalone packages.
+
+## Development roadmap
+
+All ten projects now support deterministic browser sweeps and seeded Python studies. The following work is planned. Only the orbit transfer project currently includes the C++ coast verifier, axial member and laminar flow models.
+
+| Project | Next engineering question | Verification target |
+| --- | --- | --- |
+| Orbit transfer | What changes when burns have finite duration and Earth is oblate? | Recover the impulsive limit and check secular node drift against a J2 benchmark. |
+| CubeSat power | Can the battery recover during a sequence of eclipses and high-power payload events? | Close the energy budget with temperature-dependent cell efficiency, charge limits and degradation. |
+| Downlink pass | How much telemetry is delivered over real station passes? | Cross-check line of sight, antenna pointing loss, Doppler and packet delivery against time-tagged pass data. |
+| Rover traverse | Which route minimises energy on deformable soil? | Compare slip, wheel loads, motor torque and tip margin against instrumented slope trials. |
+| Formation flight | How large is the linear relative-motion error near docking? | Compare Hill–Clohessy–Wiltshire predictions with two nonlinear inertial trajectories and sensor noise. |
+| Reaction wheels | Can the spacecraft slew without saturating or exciting flexible modes? | Track quaternion norm, angular momentum, wheel limits and flexible-mode response. |
+| Thermal cycles | How do the battery, panels and chassis exchange heat? | Check a multi-node radiation and conduction model against energy conservation and thermal-vacuum data. |
+| Lagrange map | How stable is a perturbed trajectory near each equilibrium? | Monitor Jacobi drift and compare numerical growth with linear stability predictions. |
+| Exoplanet transit | How does limb darkening bias the inferred planet radius? | Test parameter recovery with injected transits, correlated noise and finite exposure time. |
+| Telescope optics | How do thermal distortion and pointing jitter change resolving power? | Recover the ideal Airy pattern at zero aberration and compare the modulation transfer function. |
 
 ## Scope and contributions
 
