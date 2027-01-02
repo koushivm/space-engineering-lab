@@ -31,32 +31,36 @@
         ["Final mass", format(m.final_kg), "kg"],
       ],
       details: (m) => [
-        ["Departure burn", signed(m.departure_m_s) + " m/s"],
-        ["Arrival burn", signed(m.arrival_m_s) + " m/s"],
-        ["Semi-major axis", format(m.semimajor_km) + " km"],
-        ["Eccentricity", format(m.eccentricity, 4)],
+        ["Departure Δv", signed(m.departure_m_s) + " m/s along track"],
+        ["Arrival Δv", signed(m.arrival_m_s) + " m/s along track"],
+        ["First semi-major axis", format(m.semimajor_km) + " km"],
+        ["First eccentricity", format(m.eccentricity, 4)],
+        ["Total firing time", format(m.firing_s,2) + " s"],
+        ["Required propellant", format(m.propellant_kg,4) + " kg"],
+        ["Remaining margin", format(m.reserve_kg,4) + " kg"],
+        ["Axial stress", format(m.stress_MPa,3) + " MPa"],
       ],
-      read: (row) => [
-        format(row.time_s / 60, 1) + " min",
-        ["Altitude", format(row.altitude_km) + " km"],
-        ["Speed", format(row.speed_km_s, 3) + " km/s"],
-        ["Radius", format(row.radius_km) + " km"],
+      read: row => [
+        format(row.time_s/60,1) + " min",
+        ["Altitude",format(row.altitude_km)+" km"],
+        ["Speed",format(row.speed_km_s,3)+" km/s"],
+        ["Out of plane",format(row.z_km,1)+" km"],
       ],
-      status: (m, p) => [
-        false,
-        p.start === p.end
-          ? "Both altitudes match. No maneuver is needed."
-          : (p.start < p.end
-              ? "Two prograde burns raise the orbit."
-              : "Two retrograde burns lower the orbit.") +
-            " The ideal maneuver consumes " +
-            format((100 * m.propellant_kg) / p.mass) +
-            "% of the initial mass.",
-      ],
-      method:
-        "A Hohmann transfer connects two circular orbits. Each burn changes the speed between a circular path and the transfer ellipse. Positive burns are prograde. Negative burns are retrograde.",
-      formula:
-        "a = (r₁ + r₂) / 2 · v² = μ(2/r − 1/a) · t = π√(a³/μ). The ideal rocket equation gives the propellant mass.",
+      status: (m,p) => {
+        const warnings = [];
+        if (!m.fuelFeasible) warnings.push("Insufficient fuel. Final mass falls below dry mass.");
+        if (m.yieldUtilization>=1) warnings.push("Axial stress reaches or exceeds yield.");
+        if (m.maxBurnFraction>0.05) warnings.push("Long firing time. Check the impulsive assumption.");
+        if (p.body==="Earth" && Math.min(p.start,p.end)<150) warnings.push("Very low altitude. Atmospheric effects are omitted.");
+        if (warnings.length) return [true,warnings.join(" ")];
+        if (!m.burnCount) return [false,"Same orbit. No burn required."];
+        const note = p.strategy==="high" ? "Plane rotation occurs at the intermediate apoapsis." :
+          p.plane && m.burnCount===2 ? "Plane change split for minimum combined Δv." :
+          p.plane ? "Pure rotation at the common node." : "Coplanar Hohmann transfer.";
+        return [false,note+" Propellant uses "+format(100*m.propellant_kg/p.mass)+"% of wet mass."];
+      },
+      method: "The direct transfer searches for a low-cost split of the plane change between two impulses. Bi-elliptic mode uses two half-ellipses. The map unfolds inclined planes around the horizontal node line. Export CSV for inertial position and velocity. Both velocity limits at the middle burn share one time.",
+      formula: "a = (r₁ + r₂)/2 · v² = μ(2/r − 1/a) · Δv² = (v₂ − v₁)² + 4v₁v₂ sin²(θ/2) · t = π√(a³/μ). Each burn multiplies mass by exp(−Δv/(g₀ Isp)). A firing longer than 5% of the local circular period flags a modelling concern.",
     },
     "cubesat-power": {
       accent: "#ffca76",
@@ -228,7 +232,12 @@
     let last = -1;
     function tick(now) {
       if (!playing) return;
-      const next = Math.min(max, initial + Math.floor((max * (now - start)) / 12000));
+      let next = Math.min(max, initial + Math.floor((max * (now - start)) / 12000));
+      if (model.id === "orbit-transfer" && data.arcs.length === 2) {
+        const elapsed = data.rows[initial].time_s + data.metrics.coast_s * (now-start)/12000;
+        const at = data.rows.findIndex(r => r.time_s >= elapsed);
+        next = at < 0 ? max : at;
+      }
       if (next !== last) {
         slider.value = next;
         inspect();
@@ -286,13 +295,211 @@
       if (data) compare();
     };
   }
+  const engineering = item("section", "");
+  engineering.className = "panel engineering";
+  el("status").after(engineering);
+  const study = item("details", "");
+  study.className = "panel breakdown study";
+  el("detail").parentNode.before(study);
+
+  function table(headers, rows) {
+    const scroll = item("div", "");
+    scroll.className = "table-scroll";
+    const t = item("table", "");
+    for (const [i, values] of [headers, ...rows].entries()) {
+      const row = t.insertRow();
+      for (const value of values) {
+        const cell = item(i ? "td" : "th", "");
+        if (value instanceof Node) cell.append(value);
+        else cell.textContent = value;
+        row.append(cell);
+      }
+    }
+    scroll.append(t);
+    return scroll;
+  }
+  function action(label, fn) {
+    const button = item("button", label);
+    button.type = "button";
+    button.onclick = fn;
+    return button;
+  }
+  function section(label) {
+    const h = item("div", "");
+    h.className = "row";
+    h.append(item("h2", label));
+    return h;
+  }
+
+  function showTransfer() {
+    const {metrics:m, burns, fluid} = data;
+    const heading = section("Transfer comparison");
+    const options = [["direct","Direct",m.direct_m_s,m.direct_s],["high","Bi-elliptic",m.high_m_s,m.high_s]];
+    const compare = item("div", "");
+    compare.className = "strategies";
+    for (const [key,name,cost,time] of options) {
+      const button = action("", () => {
+        el("field-strategy").value = key;
+        custom();
+      });
+      button.setAttribute("aria-pressed", String(values.strategy === key));
+      button.disabled = cost == null;
+      button.append(item("span",name),item("strong",cost == null ? "Raise intermediate altitude" :
+        format(cost) + " m/s"),item("span", cost == null ? "Above both endpoints" : format(time/3600,2) + " h coast"));
+      compare.append(button);
+    }
+    const title = section("Burn schedule");
+    if (burns.length) title.append(action("Burn CSV", () =>
+      download("-burns.csv", Lab.csv(burns), "text/csv")));
+    engineering.replaceChildren(heading,compare,title);
+    if (burns.length) {
+      engineering.append(table(["Event","Time (min)","Turn (°)","Δv (m/s)","Fuel (kg)","Firing (s)"],
+        burns.map(b => [action("Burn "+b.burn, () => {
+          stop();
+          el("sample").value = b.burn === 1 ? 0 : b.burn === 2 && data.arcs.length === 2 ? data.rows.length/2 - 1 : data.rows.length-1;
+          inspect();
+          el("plot").scrollIntoView({block:"nearest"});
+        }),format(b.time_s/60,2),format(b.turn_deg,3),format(b.dv_m_s,2),
+        format(b.fuel_kg,4),format(b.duration_s,2)])));
+      engineering.append(item("p","Select a burn to inspect its location. Firing times assume constant thrust. The trajectory treats each burn as instantaneous."));
+    } else engineering.append(item("p","No burns required."));
+    const hardware = item("details","");
+    hardware.open = true;
+    hardware.append(item("summary","Structure and feed line"));
+    const info = item("div","");
+    info.className = "checks";
+    for (const [name,value,warn] of [
+      ["Dry mass margin",format(m.reserve_kg,3)+" kg",!m.fuelFeasible],
+      ["Axial stress",format(m.stress_MPa,2)+" MPa",m.yieldUtilization>=1],
+      ["Yield utilisation",format(100*m.yieldUtilization,1)+"%",m.yieldUtilization>=1],
+      ["Elastic extension",m.yieldUtilization>=1 ? "Beyond yield" : format(m.extension_mm,5)+" mm",m.yieldUtilization>=1],
+      ["Mass flow",format(m.massFlow_kg_s,5)+" kg/s"],
+      ["Reynolds number",format(m.reynolds,0),!fluid.applicable],
+      ["Pressure drop",fluid.applicable ? format(fluid.drop_Pa,3)+" Pa" : "Outside model",!fluid.applicable],
+      ["Longest relative burn",format(100*m.maxBurnFraction,2)+"% of period",m.maxBurnFraction>0.05],
+    ]) {
+      const cell = item("div",name);
+      if (warn) cell.className = "flag";
+      cell.append(item("strong",value));
+      info.append(cell);
+    }
+    hardware.append(info,item("p","Axial tension only. Adjust Young’s modulus and yield stress for your material. The tube carries a single illustrative fluid at the engine mass flow."));
+    if (fluid.applicable && burns.length) {
+      hardware.append(item("p","48 annular finite volumes · Fully developed laminar flow. Analytical pressure drop "+
+        format(fluid.exact_Pa,3)+" Pa. Relative difference "+format(100*Math.abs(fluid.drop_Pa/fluid.exact_Pa-1),4)+"%."),
+        action("Velocity profile CSV",()=>download("-flow.csv",Lab.csv(fluid.profile),"text/csv")));
+    } else if (!fluid.applicable) hardware.append(item("p","Re ≥ 2,300. This laminar model cannot predict the pressure drop."));
+    engineering.append(hardware);
+  }
+
+  const studies = {
+    "orbit-transfer": ["plane","deltaV_m_s",0,60],
+    "cubesat-power": ["array","minimum_pct",5,25],
+    "pass-link": ["rate","delivered_MB",1000,10000],
+    "rover-route": ["grade","length_m",5,25],
+    "formation-flight": ["drift","closest_m",-30,30],
+    "wheel-slew": ["torque","ready_s",1,10],
+    "thermal-orbit": ["emissivity","swing_K",0.2,0.95],
+    "lagrange-map": ["mu","inner_km",0.001,0.05],
+    "transit-photometry": ["ratio","depth_ppm",1,15],
+    "telescope-optics": ["diameter","rayleigh_mas",0.5,5],
+  };
+  function setupStudy() {
+    const [key,result,min,max] = studies[model.id];
+    const fields = model.fields.filter(f=>!f.options);
+    const metricLabel = key => {
+      const [name,...suffix] = key.split("_");
+      const units = {m_s:"m/s",kg_s:"kg/s",deg_s:"°/s",pct:"%",C:"°C",deg:"°",Wh_per_orbit:"Wh/orbit"};
+      const unit = suffix.join("_");
+      const title = name.replace("deltaV","Δv").replace(/([a-z])([A-Z])/g,"$1 $2");
+      return title.charAt(0).toUpperCase()+title.slice(1)+(unit ? " ("+(units[unit] || unit)+")" : "");
+    };
+    const controls = item("div","");
+    controls.className = "study-controls";
+    function control(name,tag) {
+      const label = item("label", name);
+      const input = item(tag,"");
+      if (tag === "input") { input.type = "number"; input.step = "any"; }
+      label.append(input);
+      controls.append(label);
+      return input;
+    }
+    const axis = control("Vary input","select"), output = control("Measure","select");
+    const start = control("From","input"), end = control("To","input");
+    for (const f of fields) axis.add(new Option(f.label+" ("+f.unit+")",f.key));
+    axis.value=key;
+    for (const [k,v] of Object.entries(data.metrics))
+      if (typeof v === "number" || v === null) output.add(new Option(metricLabel(k),k));
+    if (Array.from(output.options).some(o=>o.value===result)) output.value=result;
+    const panel = item("div","");
+    panel.setAttribute("aria-live","polite");
+    function limits(initial) {
+      const f = fields.find(f=>f.key===axis.value);
+      const center = values[f.key], span = Math.max(1,Math.abs(center)*0.5);
+      start.value = Math.max(f.min,initial ? min : center-span);
+      end.value = Math.min(f.max,initial ? max : center+span);
+      panel.replaceChildren();
+    }
+    limits(true);
+    axis.onchange = () => limits(false);
+    output.onchange = start.oninput = end.oninput = () => panel.replaceChildren();
+    function run() {
+      const f = fields.find(f=>f.key===axis.value);
+      const lo = start.valueAsNumber, hi = end.valueAsNumber;
+      if (!(lo>=f.min && hi<=f.max && lo<hi) || (f.step===1 && !(Number.isInteger(lo)&&Number.isInteger(hi)))) {
+        panel.replaceChildren(item("p","Use increasing "+(f.step===1?"integer ":"")+"values from "+f.min+" to "+f.max+" "+f.unit+"."));
+        return;
+      }
+      const samples = [], metric = output.value;
+      for (let i=0;i<=20;i++) {
+        const x = i===20 ? hi : lo+(hi-lo)*i/20;
+        const value = f.step===1 ? Math.round(x) : x;
+        if (samples.at(-1)?.input===value) continue;
+        try {
+          const d = model.solve({...values,[f.key]:value}), m = d.metrics;
+          const valid = m.feasible !== false && Number.isFinite(m[metric]);
+          samples.push({input:value, result:valid ? m[metric] : null,
+            status:!valid ? "Unavailable" : m.fuelFeasible===false ? "Dry mass deficit" : "Computed"});
+        } catch (e) {
+          if (!(e instanceof RangeError)) throw e;
+          samples.push({input:value,result:null,status:"Invalid combination"});
+        }
+      }
+      const valid = samples.filter(s=>s.result!=null);
+      const fmt = x=>x==null ? "—" : Number(x.toPrecision(6)).toString();
+      const head = section(valid.length+" of "+samples.length+" results");
+      head.append(action("Sweep CSV",()=>download("-sweep.csv",Lab.csv(samples.map(s=>({
+        [f.key]:s.input,[metric]:s.result,status:s.status}))),"text/csv")));
+      panel.replaceChildren(head);
+      const low = Math.min(...valid.map(s=>s.result)), high = Math.max(...valid.map(s=>s.result));
+      if (valid.length) panel.append(item("p","Range "+fmt(low)+" to "+fmt(high)+". Bar lengths are scaled to this range. Select an input to apply it."));
+      panel.append(table([f.label+" ("+f.unit+")",metricLabel(metric),"Relative value","Status"],samples.map(s=>{
+        const bar = item("div","");
+        bar.className="study-bar";
+        if (s.result!=null) bar.style.width=(high===low ? 100 : (s.result-low)/(high-low)*100)+"%";
+        const choose = action(fmt(s.input),()=>{
+          el("field-"+f.key).value=s.input;
+          custom();
+          el("title").scrollIntoView({block:"start"});
+        });
+        choose.disabled = s.status==="Invalid combination";
+        return [choose,fmt(s.result),bar,s.status];
+      })));
+    }
+    controls.append(action("Run sweep",run));
+    study.replaceChildren(item("summary","Parameter sweep"),item("p","Change one input across up to 21 values. All other inputs stay at the current case."),controls,panel);
+  }
+
+
   function update() {
+    engineering.hidden = study.hidden = true;
     stop();
     if (el("pin")) el("pin").disabled = true;
     el("message").hidden = true;
     const input = {};
     for (const f of model.fields) {
       const field = el("field-" + f.key);
+      if (!field.validity.valid && field.closest("details")) field.closest("details").open = true;
       input[f.key] = f.options ? field.value : field.valueAsNumber;
       field.setAttribute("aria-invalid", String(!field.validity.valid));
     }
@@ -307,6 +514,10 @@
       return;
     }
     values = input;
+    engineering.hidden = model.id !== "orbit-transfer";
+    if (!engineering.hidden) showTransfer();
+    study.hidden = false;
+    setupStudy();
     state[model.id].input = input;
     el("output").hidden = el("detail").parentNode.hidden = el("save").disabled = false;
     el("error").hidden = true;
@@ -399,12 +610,24 @@
           unit.className = "unit";
           wrap.append(unit);
         }
-        field.value = saved.input[f.key];
+        field.value = saved.input[f.key] ?? model.defaults?.[f.key];
         wrap.prepend(field);
         label.append(wrap);
         return label;
       }),
     );
+    if (id === "orbit-transfer") {
+      for (const [title, keys] of [
+        ["Structure and material", ["area","length","modulus","yieldMPa"]],
+        ["Feed line", ["diameter","pipe","viscosity","density"]],
+      ]) {
+        const group = item("details","");
+        group.className="input-group";
+        group.append(item("summary",title));
+        for (const k of keys) group.append(el("field-"+k).closest("label"));
+        el("inputs").append(group);
+      }
+    }
     el("subject").textContent = model.title;
     el("explanation").replaceChildren(
       item("p", view.method),

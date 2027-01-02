@@ -44,12 +44,12 @@ const Plots = (() => {
   function orbit(c, w, h, data, p, i, accent) {
     const {
       rows,
-      geometry: { radius, r1, r2 },
+      geometry: { radius, r1, r2, outer },
     } = data;
     const cx = w / 2,
       cy = h / 2;
-    const scale = (Math.min(w, h) / 2 - 24) / Math.max(r1, r2);
-    const point = (row) => [cx + row.x_km * scale, cy - row.y_km * scale];
+    const scale = (Math.min(w, h) / 2 - 24) / outer;
+    const point = (row) => [cx + row.x_km * scale, cy - (row.leg === 2 ? -1 : 1) * Math.hypot(row.y_km, row.z_km) * scale];
     for (let j = 1; j <= (w * h) / 1400; j++) {
       c.fillStyle = "rgba(170,200,235," + (0.16 + (j % 7) / 18) + ")";
       c.fillRect((j ** 3 * 0.127) % w, (j * j * 0.277) % h, j % 3 ? 1 : 1.8, 1.3);
@@ -115,38 +115,20 @@ const Plots = (() => {
     const pts = rows.map(point);
     line(c, pts, accent + "88", 2.5);
     line(c, pts.slice(0, i + 1), accent, 3);
-    const left = cx - r2 * scale,
-      right = cx + r1 * scale;
-    if (rows.length > 1) {
-      marker(c, left, cy, gold);
-      marker(c, right, cy, gold);
-      const pad = w > 560 ? 30 : 13;
-      const y = cy + 32;
-      line(
-        c,
-        [
-          [left, cy + 9],
-          [left - 10, y],
-          [pad, y],
-        ],
-        "#8c754f",
-      );
-      line(
-        c,
-        [
-          [right, cy + 9],
-          [right + 10, y],
-          [w - pad, y],
-        ],
-        "#8c754f",
-      );
-      label(c, "BURN 02", pad, y + 15, gold);
-      label(c, "BURN 01", w - pad, y + 15, gold, "right");
-    }
+    // Unfold the orbital planes about the shared node line to preserve radial scale.
+    const stops = [0, data.arcs.length > 1 ? rows.length / 2 - 1 : rows.length - 1, rows.length - 1];
+    data.burns.forEach((burn, j) => {
+      const [x,y] = pts[stops[j]], left = j === 1, above = j === 2;
+      const tx = left ? 12 : w - 12, ty = y + (above ? -1 : 1) * 45;
+      const bend = y + (above ? -30 : 30);
+      line(c, [[x,y],[x+(left?-10:10),bend],[tx,bend]], "#967c54");
+      marker(c,x,y,gold);
+      label(c, "BURN 0" + burn.burn, tx, ty, gold, left ? "left" : "right");
+    });
     const [x, y] = pts[i];
     marker(c, x, y, accent);
     label(c, p.body.toUpperCase(), 14, 19, "#d9e8fa");
-    if (w > 490) label(c, "ORBIT PLANE", w - 14, 19, muted, "right");
+    if (w > 490) label(c, p.plane ? "UNFOLDED PLANES" : "ORBIT PLANE", w - 14, 19, muted, "right");
   }
 
   function chart(c, w, h, data, p, i, accent) {
