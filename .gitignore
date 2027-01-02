@@ -6,3 +6,5 @@ Thumbs.db
 .env.*
 *.log
 __pycache__/
+mission-output/
+mission-run-*/

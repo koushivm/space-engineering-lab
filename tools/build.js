@@ -21,6 +21,12 @@ function bundle(id) {
 if (require.main === module) {
   const dir = path.join(root, "dist");
   fs.mkdirSync(dir, { recursive: true });
+  const mission = read("projects/cubesat-power/mission.html").replace(
+    '<script src="mission.js"></script>',
+    () => "<script>\n"+read("projects/cubesat-power/mission.js")+"\n</script>",
+  );
+  fs.writeFileSync(path.join(dir,"CubeSat-Mission.html"), mission);
+  console.log(path.join("dist", "CubeSat-Mission.html"));
   for (const id of ["", ...Object.keys(models)]) {
     const file = path.join(dir, (id || "Space-Engineering-Lab") + ".html");
     fs.writeFileSync(file, bundle(id));

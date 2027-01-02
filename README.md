@@ -29,6 +29,10 @@ Ten interactive spacecraft engineering and astronomy projects. Explore 34 exampl
 | **Exoplanet transit** | **Telescope optics** |
 | [![Planet silhouette synchronized to a noisy light curve](docs/transit-photometry.png)](projects/transit-photometry/) | [![Two diffraction patterns and a linear cut across their peaks](docs/telescope-optics.png)](projects/telescope-optics/) |
 
+## CubeSat deployment and charging
+
+Choose **CubeSat power** and **Open 8U mission**. Follow a 4U carrier and two 2U satellites through docked charging, separate releases and eclipse. Change the port power or deployment energy and jump to a release to see whether each panel opens. The [mission guide](projects/cubesat-power/MISSION.md) covers the offline HTML page, MATLAB and Python solvers, and optional STK 13 lighting.
+
 ## Orbit transfer and parameter studies
 
 Open **Orbit transfer** and choose **Inclined parking orbit**. Compare a direct transfer with a bi-elliptic transfer, select a burn and inspect its position. Change the structural properties or tube dimensions to see how the design margins change. The [Orbit transfer guide](projects/orbit-transfer/README.md) explains the physics, the velocity profile and how to run the Python and C++ verification.
@@ -78,7 +82,7 @@ node --test
 node tools/build.js
 ~~~
 
-The build writes eleven self-contained pages into `dist/`, one per project and a combined `Space-Engineering-Lab.html`. They work from disk. The GitHub Actions workflow runs the core tests and build on Node 22 and 24. The private flag in `package.json` prevents accidental npm publication.
+The build writes twelve self-contained pages into `dist/`, one per project, `CubeSat-Mission.html` and a combined `Space-Engineering-Lab.html`. They work from disk. The GitHub Actions workflow runs the core tests and build on Node 22 and 24. The private flag in `package.json` prevents accidental npm publication.
 
 Optional browser checks use Python 3 and Playwright. After building, run the following in a virtual environment.
 

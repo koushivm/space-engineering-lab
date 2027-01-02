@@ -1,0 +1,20 @@
+{
+  "altitude_km": 550,
+  "inclination_deg": 51.6,
+  "releaseA_s": 1800,
+  "releaseB_s": 5400,
+  "separation_m_s": 0.1,
+  "mother_Wh": 42,
+  "child_Wh": 12,
+  "mother_pct": 75,
+  "child_pct": 40,
+  "mother_W": 24,
+  "child_W": 6,
+  "bus_W": 9,
+  "standby_W": 0.8,
+  "active_W": 3,
+  "port_W": 3,
+  "deploy_Wh": 0.12,
+  "efficiency": 0.93,
+  "reserve_pct": 20
+}
