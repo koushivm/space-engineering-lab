@@ -80,8 +80,17 @@ def check_ui(page, tmp):
         page.goto((ROOT / "dist" / (name + ".html")).as_uri())
         expect(page.locator(".metric")).to_have_count(4)
         expect(page.locator("nav a")).to_have_count(1 if name in IDS else len(IDS))
+    page.goto((ROOT / "dist" / "CubeSat-Mission.html").as_uri())
+    expect(page.locator("#status2")).to_have_text("Docked")
+    page.locator("#b").click()
+    expect(page.locator("#status2")).to_have_text("Panel open")
+    expect(page.locator("#utc")).to_have_text("01:30:00")
+    page.locator("#releaseA_s").fill("5400")
+    expect(page.locator("#mission-csv")).to_be_disabled()
+    page.locator("#mission-reset").click()
+    expect(page.locator("#utc")).to_have_text("00:00:00")
     assert not errors, errors
-    print("Case import, exports, controls and eleven offline packages passed.")
+    print("Case import, exports, controls and twelve offline packages passed.")
 
 
 if __name__ == "__main__":

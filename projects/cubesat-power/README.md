@@ -1,5 +1,7 @@
 # CubeSat power
 
+**Three-spacecraft mission** | [Open the 8U simulation locally](mission.html) or [follow the MATLAB, Python and STK guide](MISSION.md). The single-satellite study below remains available.
+
 Trace battery state of charge across repeated sunlit and eclipse intervals. Compare the array output needed for a sustainable repeating cycle with the usable energy in a finite battery.
 
 [Return to the lab](../../README.md) · [Example inputs](example.json) · [Energy tests](model.test.js)

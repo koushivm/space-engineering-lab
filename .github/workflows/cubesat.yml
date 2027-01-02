@@ -1,0 +1,29 @@
+name: Check CubeSat power in MATLAB, Python and JavaScript
+on:
+  push:
+    paths:
+      - 'projects/cubesat-power/**'
+      - '.github/workflows/cubesat.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: python3 projects/cubesat-power/verify_mission.py
+      - uses: matlab-actions/setup-matlab@v3
+      - uses: matlab-actions/run-command@v3
+        with:
+          command: >-
+            cd('projects/cubesat-power');
+            [x, report] = run_mission('offline',false);
+            assert(isequal(size(x),[1081 16]));
+            assert(abs(report.transfer_Wh-6)<1e-8 && report.unmet_Wh<1e-8);
+            assert(all(x(end,10:11)==1));
